@@ -22,12 +22,6 @@ public final class RobotContainer {
         mechanisms = new Superstructure(map);
     }
 
-    private static double stick(double value) {
-        if (Math.abs(value) <= Constants.STICK_DEADBAND) return 0;
-        return Math.copySign((Math.abs(value) - Constants.STICK_DEADBAND)
-                / (1 - Constants.STICK_DEADBAND), value);
-    }
-
     private void selectCell(Gamepad pad) {
         if (pad.dpadLeftWasPressed()) mechanisms.selectCell(-1);
         if (pad.dpadRightWasPressed()) mechanisms.selectCell(1);
@@ -78,14 +72,14 @@ public final class RobotContainer {
                 armsDown || goal == Goal.COLLECT || goal == Goal.REVERSE, rampDown);
 
         if (mechanisms.faulted()) drive.stop();
-        else drive.drive(stick(-driver.left_stick_y), stick(-driver.left_stick_x),
-                stick(-driver.right_stick_x), fieldRelative,
+        else drive.driveSticks(driver.left_stick_y, driver.left_stick_x, driver.right_stick_x, fieldRelative,
                 driver.left_stick_button ? Constants.Drive.SLOW_SCALE : Constants.Drive.NORMAL_SCALE);
     }
 
     public void report(Telemetry t) {
         t.addData("Drive", fieldRelative ? "Field | X for robot" : "Robot | X for field");
         drive.report(t);
+        if (fieldRelative && !drive.isReady()) t.addLine("Field drive unavailable. Press X for robot drive.");
         mechanisms.report(t);
         if (mechanisms.armed()) t.addData("Arm toggles", "Intake %s | ramp %s",
                 armsDown ? "down" : "up", rampDown ? "down" : "up");

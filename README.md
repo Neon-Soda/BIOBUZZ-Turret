@@ -8,7 +8,8 @@ FTC Robot Controller 12.0 for a mecanum robot with a rotating Limelight 3A, a pa
 | --- | --- |
 | BIOBUZZ Servo Setup | Test the five **uncoupled positional servos** one at a time. Both turret outputs stay off. Check turret counts by hand against a separate INIT reference. |
 | BIOBUZZ TeleOp | Capture turret zero and lower the hood at INIT. Enable the remaining mechanisms separately after START. |
-| BIOBUZZ Drive Test | Autonomous straight-line check. Clear the path before START. Defaults to 500 mm forward at up to 25% power. |
+| BIOBUZZ Drive Test | TeleOp for the four drive motors only. Gamepad 1 controls the robot at up to 30% power without Pinpoint. |
+| BIOBUZZ Straight Auto | Autonomous straight-line check. Wait for Pinpoint READY and clear the path before START. Defaults to 500 mm forward at up to 25% power. |
 | BIOBUZZ Pedro Auto | Lower the hood at INIT if configured. Select a straight or curved 24-inch path at up to 25% wheel power. |
 
 ## Build locally
@@ -24,6 +25,14 @@ Use `.\build-local.bat` without the offline option when new dependencies are nee
 For another computer, open the project root in Android Studio with JDK 17, Android platform 30 and Build Tools 35.0.0. Let Android Studio create that computer's `local.properties`. Run `./gradlew :TeamCode:testDebugUnitTest :TeamCode:assembleDebug`. See the [official SDK release](https://github.com/FIRST-Tech-Challenge/FtcRobotController/releases/tag/v12.0) and [upstream notes](FTC-SDK-README.md) for SDK requirements.
 
 ## Drive and operate
+
+### Manual drive test
+
+Choose **TeleOp → BIOBUZZ Drive Test**, assign gamepad 1 and center both sticks. Press INIT, then START. Use the left stick for forward, reverse and strafe, and the right stick to turn. Release the sticks to stop. D-pad down ends the test. The four motors use robot-relative control with `Constants.Drive.SLOW_SCALE`. The test skips Pinpoint, camera and mechanisms.
+
+Check **Sticks** for gamepad input and **Wheel commands** for the power sent to each motor. With the default settings, full forward gives LY −1.00 and all four commands +0.30. These commands do not measure actual wheel motion.
+
+### Full robot
 
 **The hood can move as soon as you press INIT.** In `Constants.Shooter`, set `HOOD_DOWN` to the verified lowered servo position (provisional 0.36) and `HOOD_UP` to the raised position (provisional 0.64). The 0.28 span is in normalized servo units. Check clearance before coupling the hood. TeleOp and Pedro Auto issue the down command once per INIT. The Drive Test and Servo Setup leave it alone at INIT.
 
